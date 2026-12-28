@@ -1,9 +1,8 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import Groq from 'groq-sdk';
-import { buildAIPrompt } from '$lib/aiUsernameGenerator';
-import { getCharactersFromThemes, type Theme } from '$lib/themes';
-import { env } from '$env/dynamic/private';
+import { buildAIPrompt } from '#lib/aiUsernameGenerator.ts';
+import { getCharactersFromThemes, type Theme } from '#lib/themes.ts';
+import * as env from '$app/env/private';
 
 const DEFAULT_GROQ_MODEL = 'openai/gpt-oss-20b';
 
@@ -28,18 +27,18 @@ export const POST: RequestHandler = async ({ request }) => {
 		themes = body.themes;
 		previousUsernames = body.previousUsernames || [];
 	} catch {
-		return json({ error: 'Invalid JSON in request body' }, { status: 400 });
+		return Response.json({ error: 'Invalid JSON in request body' }, { status: 400 });
 	}
 
 	try {
 		const GROQ_API_KEY = env.GROQ_API_KEY;
 		const GROQ_MODEL = env.GROQ_MODEL?.trim() || DEFAULT_GROQ_MODEL;
 		if (!GROQ_API_KEY) {
-			return json({ error: 'Groq API key not configured' }, { status: 500 });
+			return Response.json({ error: 'Groq API key not configured' }, { status: 500 });
 		}
 
 		if (!themes || !Array.isArray(themes)) {
-			return json({ error: 'Invalid request: themes array required' }, { status: 400 });
+			return Response.json({ error: 'Invalid request: themes array required' }, { status: 400 });
 		}
 
 		const themeCharacters = getCharactersFromThemes(themes);
@@ -98,13 +97,13 @@ export const POST: RequestHandler = async ({ request }) => {
 			!cleanedUsername || cleanedUsername.length < 2 || forbiddenUsernames.includes(lowerCleaned);
 
 		if (shouldFallback) {
-			const { generateUsername } = await import('$lib/usernameGenerator');
+			const { generateUsername } = await import('#lib/usernameGenerator.ts');
 			username = generateUsername({ themes });
 		} else {
 			username = cleanedUsername;
 		}
 
-		return json({
+		return Response.json({
 			username,
 			prompt,
 			content
@@ -117,15 +116,15 @@ export const POST: RequestHandler = async ({ request }) => {
 				throw new Error('Invalid themes', { cause: error });
 			}
 
-			const { generateUsername } = await import('$lib/usernameGenerator');
+			const { generateUsername } = await import('#lib/usernameGenerator.ts');
 			const username = generateUsername({ themes });
 
-			return json({
+			return Response.json({
 				username,
 				error: 'AI generation failed, using fallback'
 			});
 		} catch {
-			return json(
+			return Response.json(
 				{ error: 'Failed to generate username', details: groqErrorMessage(error) },
 				{ status: 500 }
 			);
