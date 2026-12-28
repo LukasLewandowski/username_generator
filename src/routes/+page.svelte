@@ -4,15 +4,15 @@
 	import { themes, type Theme } from '#lib/themes.ts';
 	import { generateAIGeneratedUsername, type AIGenerationError } from '#lib/aiUsernameGenerator.ts';
 
-	let username = '';
-	let copied = false;
-	let copyButtonText = 'Copy';
-	let selectedThemes: Theme[] = ['random'];
-	let darkMode = false;
-	let useAI = false;
-	let isGenerating = false;
-	let rateLimitError: string | null = null;
-	let aiGenerateCooldownActive = false;
+	let username = $state('');
+	let copied = $state(false);
+	let copyButtonText = $state('Copy');
+	let selectedThemes: Theme[] = $state(['random']);
+	let darkMode = $state(false);
+	let useAI = $state(false);
+	let isGenerating = $state(false);
+	let rateLimitError: string | null = $state(null);
+	let aiGenerateCooldownActive = $state(false);
 	let aiCooldownTimer: ReturnType<typeof setTimeout> | undefined;
 	const AI_GENERATE_COOLDOWN_MS = 10_000;
 	// Store last 10 AI-generated usernames to prevent duplicates
@@ -150,14 +150,14 @@
 	}
 </script>
 
-<div class="container" class:dark={darkMode}>
+<div class={['container', { dark: darkMode }]}>
 	<div class="card">
 		<div class="header-row">
 			<div>
 				<h1>Username Generator</h1>
 				<p class="subtitle">Generate random usernames for your accounts</p>
 			</div>
-			<button class="dark-mode-toggle" on:click={toggleDarkMode} aria-label="Toggle dark mode">
+			<button class="dark-mode-toggle" onclick={toggleDarkMode} aria-label="Toggle dark mode">
 				{#if darkMode}
 					<svg
 						xmlns="http://www.w3.org/2000/svg"
@@ -202,12 +202,11 @@
 			<h2 class="theme-title">Choose Themes</h2>
 			<div class="checkboxes">
 				{#each Object.entries(themes) as [key, theme] (key)}
-					{@const themeKey = key as Theme}
 					<label class="checkbox-label">
 						<input
 							type="checkbox"
-							checked={selectedThemes.includes(themeKey)}
-							on:change={() => toggleTheme(themeKey)}
+							checked={selectedThemes.includes(key as Theme)}
+							onchange={() => toggleTheme(key as Theme)}
 							class="checkbox-input"
 						/>
 						<span class="checkbox-text">{theme.name}</span>
@@ -220,7 +219,7 @@
 					<input
 						type="checkbox"
 						checked={useAI}
-						on:change={() => {
+						onchange={() => {
 							useAI = !useAI;
 							previousAIUsernames = [];
 							if (!useAI && aiCooldownTimer !== undefined) {
@@ -256,7 +255,7 @@
 		</div>
 
 		<div class="username-display">
-			<div class="username-text" class:copied>
+			<div class={['username-text', { copied }]}>
 				{#if isGenerating}
 					<span class="generating">Generating...</span>
 				{:else}
@@ -286,7 +285,7 @@
 		</div>
 
 		<div class="buttons">
-			<button class="btn btn-primary" on:click={copyToClipboard} class:copied>
+			<button class={['btn btn-primary', { copied }]} onclick={copyToClipboard}>
 				<svg
 					class="icon"
 					xmlns="http://www.w3.org/2000/svg"
@@ -309,7 +308,7 @@
 				{copyButtonText}
 			</button>
 
-			<button class="btn btn-secondary" disabled={useAI && (aiGenerateCooldownActive || isGenerating)} on:click={onGenerateNextClick}>
+			<button class="btn btn-secondary" disabled={useAI && (aiGenerateCooldownActive || isGenerating)} onclick={onGenerateNextClick}>
 				<svg
 					class="icon"
 					xmlns="http://www.w3.org/2000/svg"
