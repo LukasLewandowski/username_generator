@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
-	import { generateUsername } from '$lib/usernameGenerator';
-	import { themes, type Theme } from '$lib/themes';
-	import { generateAIGeneratedUsername, type AIGenerationError } from '$lib/aiUsernameGenerator';
+	import { generateUsername } from '#lib/usernameGenerator.ts';
+	import { themes, type Theme } from '#lib/themes.ts';
+	import { generateAIGeneratedUsername, type AIGenerationError } from '#lib/aiUsernameGenerator.ts';
 
 	let username = '';
 	let copied = false;
