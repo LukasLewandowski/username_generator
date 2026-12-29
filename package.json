@@ -2,7 +2,7 @@
 	"name": "username-generator",
 	"private": true,
 	"license": "UNLICENSED",
-	"version": "0.0.2",
+	"version": "0.1.0",
 	"type": "module",
 	"imports": {
 		"#lib": "./src/lib/index.ts",

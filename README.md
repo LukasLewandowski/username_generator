@@ -29,6 +29,10 @@ Use a Node app, not a static site.
 - Start command: `npm run start`
 - Required env vars: `GROQ_API_KEY`
 
+- Health check: type "Command", command `node healthcheck.js`
+
+`GET /health` answers `{"status":"ok","version":"…"}`. The version comes from `package.json` and is also shown in the bottom right corner of the page: raise it with `npm version patch --no-git-tag-version`.
+
 Optional:
 
 - `GROQ_MODEL` — Groq model ID; defaults to `openai/gpt-oss-20b`

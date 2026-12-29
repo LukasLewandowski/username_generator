@@ -1,5 +1,6 @@
 <script lang="ts">
 	let { children } = $props();
+	const version = __APP_VERSION__;
 </script>
 
 <svelte:head>
@@ -23,6 +24,8 @@
 		data-coffee-color="#FFDD00"
 	></script>
 </div>
+
+<div class="version">v{version}</div>
 
 <style>
 	:global(body) {
@@ -51,7 +54,22 @@
 		transform: scale(1.05);
 	}
 
+	.version {
+		position: fixed;
+		right: 24px;
+		bottom: 24px;
+		z-index: 10;
+		color: rgba(255, 255, 255, 0.85);
+		font-size: 0.8rem;
+	}
+
 	@media (max-width: 640px) {
+		.version {
+			position: absolute;
+			right: 16px;
+			bottom: 16px;
+		}
+
 		.bmc-container {
 			position: absolute;
 			bottom: 16px;
